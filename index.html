@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[你的姓名] - 个人主页</title>
+  <meta name="description" content="[你的姓名]的个人主页 - 数据科学与大数据技术专业学生">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #1e293b;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --card: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    /* 背景光晕 */
+    .glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.25;
+      z-index: -1;
+    }
+    .glow.one { width: 500px; height: 500px; background: var(--accent); top: -150px; left: -150px; }
+    .glow.two { width: 500px; height: 500px; background: var(--accent-2); bottom: -150px; right: -150px; }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+
+    /* 导航 */
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.7);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .container { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+    .logo { font-weight: 700; font-size: 1.1rem; color: var(--accent); text-decoration: none; }
+    .nav-links { display: flex; gap: 24px; list-style: none; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* Hero */
+    .hero { text-align: center; padding: 100px 24px 80px; }
+    .avatar {
+      width: 130px; height: 130px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; font-weight: 700; color: #fff;
+      margin: 0 auto 28px;
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.3);
+    }
+    .hero h1 { font-size: 2.6rem; margin-bottom: 12px; }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero .subtitle { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 24px; }
+    .hero .desc { max-width: 600px; margin: 0 auto 32px; color: var(--text-muted); }
+    .btn-group { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 12px 28px; border-radius: 8px; text-decoration: none;
+      font-size: 0.95rem; font-weight: 600; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3); }
+    .btn-ghost { border: 1px solid var(--border); color: var(--text); }
+
+    /* 区块通用 */
+    section { padding: 60px 0; }
+    .section-title { font-size: 1.8rem; margin-bottom: 32px; text-align: center; }
+    .section-title::after {
+      content: ''; display: block; width: 60px; height: 3px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      margin: 12px auto 0; border-radius: 2px;
+    }
+
+    /* 技能卡片 */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px; transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .card .icon { font-size: 2rem; margin-bottom: 14px; }
+    .card h3 { font-size: 1.15rem; margin-bottom: 10px; color: var(--accent); }
+    .card p { color: var(--text-muted); font-size: 0.95rem; }
+
+    /* 标签 */
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .tag {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 8px 18px; border-radius: 20px; font-size: 0.9rem; color: var(--text-muted);
+    }
+
+    /* 关于我 */
+    .about-box { max-width: 700px; margin: 0 auto; text-align: center; color: var(--text-muted); }
+    .about-box p { margin-bottom: 16px; }
+
+    /* 页脚 */
+    footer {
+      text-align: center; padding: 40px 24px;
+      border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.9rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 2rem; }
+      .nav-links { gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow one"></div>
+  <div class="glow two"></div>
+
+  <nav>
+    <div class="container">
+      <a href="#" class="logo">[你的名字]</a>
+      <ul class="nav-links">
+        <li><a href="#about">关于</a></li>
+        <li><a href="#skills">技能</a></li>
+        <li><a href="#contact">联系</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="avatar">[首字]</div>
+    <h1>你好，我是 <span>[你的姓名]</span> 👋</h1>
+    <p class="subtitle">[专业名称] · [年级，如 2029 届]</p>
+    <p class="desc">[用一两句话介绍自己，比如：热爱数据分析与技术实践，正在探索大数据世界的无限可能。]</p>
+    <div class="btn-group">
+      <a href="#about" class="btn btn-primary">了解更多</a>
+      <a href="https://github.com/wzp24-kobe" class="btn btn-ghost" target="_blank">GitHub</a>
+    </div>
+  </header>
+
+  <section id="about">
+    <div class="container">
+      <h2 class="section-title">关于我</h2>
+      <div class="about-box">
+        <p>我是一名 [学校名称] 的 [专业] 专业学生， currently 专注于 [你的学习方向，如数据库、数据可视化、机器学习] 的学习与实践。</p>
+        <p>平时喜欢 [兴趣爱好1，如足球赛事分析]、[兴趣爱好2，如写作] 和 [兴趣爱好3，如折腾各种工具]。相信数据驱动一切，也在不断探索技术与生活的结合。</p>
+        <p>[在这里补充你想展示的更多信息…]</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="container">
+      <h2 class="section-title">技能与方向</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="icon">🐍</div>
+          <h3>编程语言</h3>
+          <p>[如 Python、SQL、 Java 等]</p>
+        </div>
+        <div class="card">
+          <div class="icon">📊</div>
+          <h3>数据科学</h3>
+          <p>[如 数据分析、可视化、机器学习]</p>
+        </div>
+        <div class="card">
+          <div class="icon">🗄️</div>
+          <h3>数据库</h3>
+          <p>[如 SQL Server、MySQL、E-R 建模]</p>
+        </div>
+        <div class="card">
+          <div class="icon">🛠️</div>
+          <h3>工具</h3>
+          <p>[如 Git/GitHub、VS Code、Excel]</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 class="section-title">兴趣标签</h2>
+      <div class="tags">
+        <span class="tag">📈 数据分析</span>
+        <span class="tag">⚽ 足球分析</span>
+        <span class="tag">✍️ 写作</span>
+        <span class="tag">💻 技术探索</span>
+        <span class="tag">🎮 游戏</span>
+        <span class="tag">📚 学习</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="container">
+      <h2 class="section-title">联系我</h2>
+      <div class="about-box">
+        <p>邮箱：[你的邮箱@example.com]</p>
+        <p>GitHub：<a href="https://github.com/wzp24-kobe" target="_blank">@wzp24-kobe</a></p>
+        <p>[其他联系方式，如微信、博客等]</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 [你的姓名]. 用 ❤️ 和 HTML 制作.</p>
+  </footer>
+</body>
+</html>
